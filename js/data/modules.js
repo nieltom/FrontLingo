@@ -27,7 +27,7 @@ export const MODULES_DATA = [
             type: "video",
             title: "Vídeo Explicativo: Introdução ao Módulo 1",
             description: "Vídeo gravado pelos integrantes da equipe (Luiz Gustavo e Leonardo) apresentando a proposta do projeto FrontLingo e como a internet funciona nos bastidores.",
-            videoUrl: "", // Cole aqui a URL do YouTube (ex: https://www.youtube.com/watch?v=...) ou arquivo MP4 (ex: videos/modulo1.mp4)
+            videoUrl: "Videos/trilha1-ccc26.mp4",
             summaryPoints: [
               "Apresentação da equipe UTFPR e proposta da Certificadora AS64C",
               "Papel fundamental das 3 tecnologias: HTML (Estrutura), CSS (Estilo) e JavaScript (Comportamento)",
@@ -134,7 +134,7 @@ export const MODULES_DATA = [
             type: "video",
             title: "Vídeo Explicativo: Fundamentos do HTML5",
             description: "Vídeo gravado pela equipe explicando a importância da semântica na W3C e como estruturar as seções do seu currículo.",
-            videoUrl: "", // Cole aqui a URL do YouTube ou arquivo MP4
+            videoUrl: "Videos/aula_html.mp4",
             summaryPoints: [
               "O esqueleto sagrado do HTML5 (<!DOCTYPE>, <html>, <head>, <body>)",
               "Hierarquia visual com títulos <h1>, <h2> e listas <ul>/<li>",
@@ -334,7 +334,7 @@ export const MODULES_DATA = [
             type: "video",
             title: "Vídeo Explicativo: Estilo e Design com CSS3",
             description: "Vídeo gravado pela equipe demonstrando como aplicar cores harmoniosas, sombras e alinhamentos flexíveis no currículo.",
-            videoUrl: "", // Cole aqui a URL do YouTube ou arquivo MP4
+            videoUrl: "Videos/trilha3-ccc26.mp4",
             summaryPoints: [
               "Como conectar o arquivo CSS externo e declarar Variáveis (:root)",
               "O conceito de Box Model (margin, border, padding) para criar cartões com sombra",
@@ -532,7 +532,7 @@ export const MODULES_DATA = [
             type: "video",
             title: "Vídeo Explicativo: Interatividade com JavaScript",
             description: "Vídeo gravado pela equipe ensinando a programar o Dark Mode e funções de clique sem precisar recarregar a tela.",
-            videoUrl: "", // Cole aqui a URL do YouTube ou arquivo MP4
+            videoUrl: "Videos/videoJS.mp4",
             summaryPoints: [
               "O que é o DOM (Document Object Model) e seletores com document.querySelector",
               "Como escutar cliques do usuário com addEventListener('click')",
@@ -693,7 +693,7 @@ export const MODULES_DATA = [
             type: "video",
             title: "Vídeo Explicativo: Responsividade e Deploy",
             description: "Vídeo gravado pela equipe demonstrando como adaptar o currículo para celulares e colocá-lo no ar para o mundo todo.",
-            videoUrl: "", // Cole aqui a URL do YouTube ou arquivo MP4
+            videoUrl: "Videos/UI-UX.mp4",
             summaryPoints: [
               "A meta tag viewport e a abordagem Mobile-First",
               "Media queries (@media) para telas menores de smartphones",
