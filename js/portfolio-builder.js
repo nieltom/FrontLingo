@@ -71,6 +71,21 @@ export class PortfolioBuilder {
     const state = appState.getState();
     const { profile } = state;
     const f = this.getUnlockedFeatures();
+    const escapeHTML = value => String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+    const safeWebURL = value => {
+      try {
+        const url = new URL(value);
+        return ['http:', 'https:'].includes(url.protocol) ? escapeHTML(url.href) : '#';
+      } catch {
+        return '#';
+      }
+    };
+    const profileName = escapeHTML(profile.nome);
 
     // Se o aluno ainda NÃO completou o Módulo 2 de HTML, exibe a tela instrutiva de boas-vindas:
     if (!f.hasHTMLCurriculum) {
@@ -155,15 +170,15 @@ export class PortfolioBuilder {
     // --- BLOCO 1: Cabeçalho com Foto e Redes Sociais ---
     const headerContent = `
   <header class="portfolio-header">
-    <img src="${profile.fotoUrl}" alt="Foto de perfil de ${profile.nome}" class="profile-img">
+    <img src="${safeWebURL(profile.fotoUrl)}" alt="Foto de perfil de ${profileName}" class="profile-img">
     <div class="header-info">
-      <h1>${profile.nome}</h1>
-      <h2>${profile.cargo}</h2>
-      <p class="location-tag">📍 ${profile.cidade}</p>
+      <h1>${profileName}</h1>
+      <h2>${escapeHTML(profile.cargo)}</h2>
+      <p class="location-tag">📍 ${escapeHTML(profile.cidade)}</p>
       <div class="social-links">
-        <a href="${profile.github}" target="_blank" rel="noopener noreferrer" class="btn-link">GitHub</a>
-        <a href="${profile.linkedin}" target="_blank" rel="noopener noreferrer" class="btn-link">LinkedIn</a>
-        ${f.hasJSCopyEmail ? `<button id="btn-copy-email" class="btn-link">Copiar E-mail</button>` : `<a href="mailto:${profile.email}" class="btn-link">E-mail</a>`}
+        <a href="${safeWebURL(profile.github)}" target="_blank" rel="noopener noreferrer" class="btn-link">GitHub</a>
+        <a href="${safeWebURL(profile.linkedin)}" target="_blank" rel="noopener noreferrer" class="btn-link">LinkedIn</a>
+        ${f.hasJSCopyEmail ? `<button id="btn-copy-email" class="btn-link">Copiar E-mail</button>` : `<a href="mailto:${escapeHTML(profile.email)}" class="btn-link">E-mail</a>`}
       </div>
     </div>
     ${f.hasJSDarkMode ? `
@@ -176,39 +191,49 @@ export class PortfolioBuilder {
     const bioSection = `
   <section class="card-section" id="sobre">
     <h3>Sobre Mim</h3>
-    <p>${profile.bio}</p>
+    <p>${escapeHTML(profile.bio)}</p>
   </section>`;
 
     // --- BLOCO 3: Seção Habilidades & Competências ---
     const skillsSection = `
   <section class="card-section" id="habilidades">
     <h3>Habilidades & Tecnologias</h3>
+    ${f.hasJSCopyEmail ? `
+    <label class="skills-filter-label" for="skills-filter">Filtrar habilidades</label>
+    <input id="skills-filter" class="skills-filter" type="search" placeholder="Digite uma tecnologia...">
+    <p id="skills-filter-empty" class="skills-filter-empty" role="status" hidden>Nenhuma habilidade corresponde ao filtro.</p>` : ''}
     <ul class="skills-list">
-      ${profile.skills.map(s => `<li>${s}</li>`).join('\n      ')}
+      ${profile.skills.map(s => `<li>${escapeHTML(s)}</li>`).join('\n      ')}
     </ul>
   </section>`;
 
     // --- BLOCO 4: Seção Experiências e Projetos ---
-    const expSection = `
+    const experienceItems = (profile.experiencias || []).map(exp => typeof exp === 'string'
+      ? `
+      <div class="exp-item">
+        <p>${escapeHTML(exp)}</p>
+      </div>`
+      : `
+      <div class="exp-item">
+        <div class="exp-header">
+          <strong>${escapeHTML(exp.cargo)}</strong>
+          <span class="exp-period">${escapeHTML(exp.periodo)}</span>
+        </div>
+        <div class="exp-company">${escapeHTML(exp.empresa)}</div>
+        <p>${escapeHTML(exp.descricao)}</p>
+      </div>`).join('');
+    const expSection = experienceItems ? `
   <section class="card-section" id="experiencias">
     <h3>Experiência & Projetos</h3>
     <div class="experience-list">
-      ${profile.experiencias.map(exp => `
-      <div class="exp-item">
-        <div class="exp-header">
-          <strong>${exp.cargo}</strong>
-          <span class="exp-period">${exp.periodo}</span>
-        </div>
-        <div class="exp-company">${exp.empresa}</div>
-        <p>${exp.descricao}</p>
-      </div>`).join('')}
+      ${experienceItems}
     </div>
-  </section>`;
+  </section>` : '';
 
     // --- BLOCO 5: Rodapé Semântico ---
     const footerContent = `
   <footer class="portfolio-footer">
-    <p>© ${new Date().getFullYear()} ${profile.nome} • Desenvolvido na plataforma UTFPR FrontLingo</p>
+    <p>© ${new Date().getFullYear()} ${profileName} • Desenvolvido na plataforma UTFPR FrontLingo</p>
   </footer>`;
 
     // Montagem final do corpo principal
@@ -235,7 +260,7 @@ export class PortfolioBuilder {
 <head>
   <meta charset="UTF-8">
   ${f.hasResponsiveUI ? '<meta name="viewport" content="width=device-width, initial-scale=1.0">' : ''}
-  <title>Currículo & Portfólio de ${profile.nome}</title>
+  <title>Currículo & Portfólio de ${profileName}</title>
   <style>
 ${cssContent}
   </style>
@@ -259,7 +284,7 @@ ${jsContent}
     const f = this.getUnlockedFeatures();
 
     // Sem CSS formatado ainda: exibe formatação padrão limpa de HTML puro
-    if (!f.hasCSSFormatting) {
+    if (!f.hasCSSColors) {
       return `/* =========================================================================
    ESTRUTURA HTML GERADA (Módulo 2 Concluído)
    Estilos limpos de renderização semântica nativa do navegador.
@@ -374,7 +399,7 @@ footer {
 }`;
     }
 
-    // CSS Moderno Ativado (Módulo 3 Concluído)
+    // Variáveis, cores e tipografia liberadas após a lição 3.1
     let css = `/* Variáveis de Tema (CSS Custom Properties) */
 :root {
   --bg-primary: #f8fafc;
@@ -403,6 +428,19 @@ body.dark-mode {
   --shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.35);
 }
 
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+`;
+
+    // Box Model e espaços dos cartões liberados após a lição 3.2
+    // Cartões do Box Model
+    if (f.hasCSSBoxModel) {
+      css += `
 * {
   box-sizing: border-box;
   margin: 0;
@@ -410,26 +448,14 @@ body.dark-mode {
 }
 
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-main);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.6;
   padding: 24px;
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .portfolio-container {
   max-width: 800px;
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
-`;
 
-    // Cartões do Box Model
-    if (f.hasCSSBoxModel) {
-      css += `
 /* Box Model: Cartões com Espaçamentos e Sombras */
 .card-section, .portfolio-header {
   background: var(--bg-card);
@@ -437,24 +463,27 @@ body {
   border-radius: 16px;
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  margin-bottom: 20px;
 }
 
 .card-section h3 {
   color: var(--primary);
   margin-bottom: 12px;
   font-size: 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 `;
     }
 
-    // Alinhamentos Flexbox
+    // Alinhamentos e badges com Flexbox liberados após a lição 3.3
     if (f.hasCSSFlexbox) {
       css += `
 /* Flexbox: Layout Flexível e Alinhamentos */
+.portfolio-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .portfolio-header {
   display: flex;
   align-items: center;
@@ -601,6 +630,53 @@ body {
 `;
     }
 
+    if (f.hasJSCopyEmail) {
+      css += `
+.skills-filter-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.skills-filter {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-main);
+  font: inherit;
+}
+
+.skills-filter:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.skills-filter-empty {
+  margin-bottom: 12px;
+  color: var(--text-muted);
+}
+`;
+    }
+
+    if (f.hasCSSFormatting) {
+      css += `
+/* Acabamento final liberado após a lição 3.4 */
+.card-section, .portfolio-header {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-section:hover, .portfolio-header:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.18);
+}
+`;
+    }
+
     // Media Queries Mobile-First (Módulo 5)
     if (f.hasResponsiveUI) {
       css += `
@@ -653,20 +729,48 @@ if (btnTheme) {
     // Script 2: Copiar E-mail com Clipboard API nativa
     if (f.hasJSCopyEmail) {
       const state = appState.getState();
-      const email = state.profile.email;
+      const email = JSON.stringify(state.profile.email);
       scripts.push(`// Copiar E-mail com API de Clipboard do Navegador
 const btnCopy = document.querySelector('#btn-copy-email');
 if (btnCopy) {
-  btnCopy.addEventListener('click', () => {
-    navigator.clipboard.writeText('${email}').then(() => {
-      const originalText = btnCopy.textContent;
+  btnCopy.addEventListener('click', async () => {
+    const originalText = btnCopy.textContent;
+    const originalTitle = btnCopy.title;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        throw new Error('Clipboard API indisponível neste contexto.');
+      }
+      await navigator.clipboard.writeText(${email});
       btnCopy.textContent = 'Copiado! ✓';
       btnCopy.style.background = '#10b981';
-      setTimeout(() => {
-        btnCopy.textContent = originalText;
-        btnCopy.style.background = '';
-      }, 2000);
+    } catch (error) {
+      console.error('Não foi possível copiar o e-mail:', error);
+      btnCopy.textContent = 'Falha ao copiar';
+      btnCopy.title = 'Verifique a permissão de área de transferência do navegador.';
+      btnCopy.style.background = '#ff4b4b';
+    }
+    setTimeout(() => {
+      btnCopy.textContent = originalText;
+      btnCopy.title = originalTitle;
+      btnCopy.style.background = '';
+    }, 2500);
+  });
+}
+
+// Filtragem das habilidades por texto
+const skillsFilter = document.querySelector('#skills-filter');
+if (skillsFilter) {
+  const skillItems = document.querySelectorAll('.skills-list li');
+  const emptyMessage = document.querySelector('#skills-filter-empty');
+  skillsFilter.addEventListener('input', () => {
+    const searchTerm = skillsFilter.value.trim().toLowerCase();
+    let visibleItems = 0;
+    skillItems.forEach(item => {
+      const matches = item.textContent.toLowerCase().includes(searchTerm);
+      item.hidden = !matches;
+      if (matches) visibleItems++;
     });
+    emptyMessage.hidden = visibleItems > 0;
   });
 }`);
     }

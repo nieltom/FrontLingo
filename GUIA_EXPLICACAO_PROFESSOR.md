@@ -121,7 +121,7 @@ Se o professor apontar para qualquer arquivo e perguntar **"O que isso faz?"**, 
 
 ### 🧱 `js/portfolio-builder.js` (O Motor do Currículo Cumulativo)
 - **O que faz:** Constrói o Currículo Web passo a passo conforme o aluno passa de fase.
-- **Como funciona:** Ele lê as lições completadas no `state.js`. Se o aluno concluiu o Módulo 2, gera as tags HTML. Se concluiu o Módulo 3, adiciona as variáveis e regras CSS. Se concluiu o Módulo 4, adiciona os scripts JS de Modo Escuro e Cópia de E-mail.
+- **Como funciona:** Ele lê as lições completadas no `state.js`. Ao concluir o Módulo 2, gera as tags HTML com os dados do aluno preenchidos na atividade 2.4. No Módulo 3, libera cores e tipografia na lição 3.1, cartões e espaçamentos na 3.2, alinhamento e badges na 3.3 e o acabamento final na 3.4. O Módulo 4 acrescenta os scripts de Modo Escuro e Cópia de E-mail.
 - **Exportação Real:** Possui a função `downloadPortfolioFiles()`, que cria um arquivo virtual (`Blob`) e permite ao aluno baixar seu `index.html` completo pronto para hospedagem no GitHub Pages.
 
 ### 🕹️ `js/app.js` (O Controlador / Maestro)

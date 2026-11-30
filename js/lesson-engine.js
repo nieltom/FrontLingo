@@ -144,6 +144,9 @@ export class LessonEngine {
       case 'video':
         this._renderVideo(container, q);
         break;
+      case 'profile':
+        this._renderProfile(container, q);
+        break;
       case 'theory':
         this._renderTheory(container, q);
         break;
@@ -249,6 +252,55 @@ export class LessonEngine {
     this.selectedAnswer = "video_watched";
   }
 
+  _renderProfile(container, q) {
+    const profile = appState.getState().profile;
+    const fieldsHTML = q.fields.map(field => {
+      const fieldId = `profile-field-${field.key}`;
+      const value = field.key === 'experiencias'
+        ? ''
+        : field.type === 'list'
+          ? (profile[field.key] || []).join('\n')
+          : profile[field.key] || '';
+      const requiredAttribute = field.required === false ? '' : ' required';
+      const control = field.type === 'textarea' || field.type === 'list'
+        ? `<textarea id="${fieldId}" name="${field.key}" class="form-textarea" rows="${field.type === 'list' ? 4 : 3}"${requiredAttribute}>${this._escapeHtml(value)}</textarea>`
+        : `<input id="${fieldId}" name="${field.key}" type="${field.type}" class="form-input" value="${this._escapeHtml(value)}"${requiredAttribute}>`;
+
+      return `
+        <div class="form-group">
+          <label class="form-label" for="${fieldId}">${this._escapeHtml(field.label)}</label>
+          ${control}
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="profile-setup-card">
+        <span class="theory-badge">🧾 Dados do currículo</span>
+        <h2 class="theory-title">${this._escapeHtml(q.title)}</h2>
+        <p class="profile-setup-description">${this._escapeHtml(q.description)}</p>
+        <form class="profile-setup-form">
+          ${fieldsHTML}
+        </form>
+      </div>
+    `;
+
+    const form = container.querySelector('.profile-setup-form');
+    const updateFormState = () => {
+      this.selectedAnswer = form.checkValidity()
+        ? Object.fromEntries(new FormData(form).entries())
+        : null;
+      this.actionBtn.textContent = this.selectedAnswer
+        ? 'Salvar dados e continuar ▶'
+        : 'Preencha os campos obrigatórios';
+      this.actionBtn.className = `btn-lesson-action ${this.selectedAnswer ? 'btn-continue active' : 'disabled'}`;
+    };
+
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('input', updateFormState);
+    updateFormState();
+  }
+
   /**
    * TIPO 1: TEORIA & CÓDIGO EXPLICATIVO
    * Formata texto em negrito, blocos de código e dicas de boas práticas.
@@ -256,7 +308,6 @@ export class LessonEngine {
   _renderTheory(container, q) {
     let formattedText = q.explanation
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-      .replace(/`([^`]+)`/g, (m, code) => `<code>${this._escapeHtml(code)}</code>`)
       .replace(/\n\n/g, '<br><br>')
       .replace(/\n/g, '<br>');
 
@@ -265,6 +316,7 @@ export class LessonEngine {
       const cleanCode = code.replace(/<br>/g, '\n');
       return `<pre class="code-snippet"><code>${this._escapeHtml(cleanCode)}</code></pre>`;
     });
+    formattedText = formattedText.replace(/`([^`]+)`/g, (m, code) => `<code>${this._escapeHtml(code)}</code>`);
 
     container.innerHTML = `
       <div class="theory-card">
@@ -439,6 +491,37 @@ export class LessonEngine {
     this.actionBtn.className = "btn-lesson-action btn-verify disabled";
   }
 
+  _showCorrectPuzzleOrder(q) {
+    const puzzleBox = this.contentArea.querySelector('.puzzle-box');
+    const submittedTiles = Array.from(this.contentArea.querySelectorAll('.puzzle-drop-zone .puzzle-tile'));
+
+    submittedTiles.forEach((tile, index) => {
+      tile.classList.add(
+        tile.getAttribute('data-val') === q.correctOrder[index]
+          ? 'puzzle-tile-correct'
+          : 'puzzle-tile-incorrect'
+      );
+    });
+
+    const correction = document.createElement('section');
+    correction.className = 'puzzle-correction-card';
+    correction.setAttribute('aria-live', 'polite');
+
+    const title = document.createElement('h3');
+    title.textContent = 'Ordem correta esperada';
+    correction.appendChild(title);
+
+    const list = document.createElement('ol');
+    list.className = 'puzzle-correction-list';
+    q.correctOrder.forEach(step => {
+      const item = document.createElement('li');
+      item.textContent = step;
+      list.appendChild(item);
+    });
+    correction.appendChild(list);
+    puzzleBox.appendChild(correction);
+  }
+
   /**
    * TIPO 5: ASSOCIAÇÃO DE CONCEITOS (MATCH)
    * O estudante associa cada termo ao seu significado correspondente em caixas de seleção.
@@ -546,6 +629,25 @@ export class LessonEngine {
       isCorrect = true;
       this._nextStep();
       return;
+    } else if (q.type === 'profile') {
+      const form = this.contentArea.querySelector('.profile-setup-form');
+      if (!form || !form.reportValidity()) {
+        this.isAnswerChecked = false;
+        return;
+      }
+
+      const profileData = Object.fromEntries(new FormData(form).entries());
+      profileData.skills = String(profileData.skills)
+        .split(/\r?\n/)
+        .map(skill => skill.trim())
+        .filter(Boolean);
+      profileData.experiencias = String(profileData.experiencias || '')
+        .split(/\r?\n/)
+        .map(experience => experience.trim())
+        .filter(Boolean);
+      appState.updateProfile(profileData);
+      isCorrect = true;
+      feedbackText = "Seus dados foram salvos e já serão usados no currículo.";
     } else if (q.type === 'quiz') {
       isCorrect = this.selectedAnswer.correct === true;
       feedbackText = isCorrect ? (q.explanation || "Resposta correta!") : `Resposta correta: ${q.options.find(o => o.correct).text}`;
@@ -577,6 +679,10 @@ export class LessonEngine {
         </div>
       `;
     } else {
+      if (q.type === 'puzzle') {
+        this._showCorrectPuzzleOrder(q);
+      }
+
       // Resposta Incorreta: Toca som de erro, perde 1 vida e mostra banner vermelho
       soundEffects.playError();
       this.mistakesCount++;

@@ -22,8 +22,8 @@ O **FrontLingo** é um *Recurso Educacional Aberto (REA)* concebido com uma prop
 
 Em vez de o estudante apenas responder a quizzes teóricos e terminar sem nada prático, **cada fase completada na trilha destrava uma melhoria real no seu Currículo Web profissional**:
 1. **Módulo 1:** Conceitos fundamentais de como a web funciona e ferramentas (VS Code e DevTools);
-2. **Módulo 2:** Estruturação semântica do currículo em HTML5 (`<header>`, `<main>`, `<section>`, `<footer>`, títulos, listas e foto);
-3. **Módulo 3:** Design moderno em CSS3 com Variáveis (`:root`), Cartões com sombra (Box Model) e alinhamento flexível (Flexbox);
+2. **Módulo 2:** Estruturação semântica do currículo em HTML5 (`<header>`, `<main>`, `<section>`, `<footer>`, títulos, listas e foto), com coleta dos dados pessoais, habilidades e projetos do aluno;
+3. **Módulo 3:** Evolução visual progressiva: cores e tipografia (3.1), cartões e espaçamentos com Box Model (3.2), alinhamento e badges com Flexbox (3.3) e acabamento final (3.4);
 4. **Módulo 4:** Interatividade com JavaScript puro (Manipulação do DOM, alternador de Modo Escuro/Claro e cópia de e-mail com 1 clique);
 5. **Módulo 5:** Design Responsivo (Mobile-First) e publicação gratuita no **GitHub Pages**.
 
@@ -58,7 +58,7 @@ A aplicação é **100% estática e modular (Vanilla JavaScript ES6)**. Não req
   - Associação de colunas (*Match*).
 - **Mastery Learning (Aprendizagem para o Domínio):** Exige 100% de acertos para liberar a fase seguinte, com contagem de vidas e feedback visual/sonoro imediato.
 - **Sintetizador Sonoro Nativo (Web Audio API):** Efeitos sonoros gerados por frequências matemáticas puras (acorde triunfante de vitória, erro, cliques e fanfarras), sem arquivos externos pesados (.mp3).
-- **Visualizador de Currículo em Tempo Real:** Renderização isolada e segura via `<iframe>` com `srcdoc`, alternância entre modo visual e código-fonte, e botão de exportação direta do `index.html` pronto para publicação.
+- **Visualizador de Currículo em Tempo Real:** Usa os dados do aluno coletados na atividade final de HTML e atualiza o preview a cada marco de CSS concluído; inclui edição posterior do perfil, alternância entre modo visual e código-fonte e exportação do `index.html`.
 - **Persistência Local (`localStorage`):** Salva XP, ofensiva (streak), vidas, perfil do aluno e progresso das trilhas diretamente no navegador.
 
 ---

@@ -331,6 +331,12 @@ class App {
       document.getElementById('input-profile-cidade').value = profile.cidade;
       document.getElementById('input-profile-email').value = profile.email;
       document.getElementById('input-profile-bio').value = profile.bio;
+      document.getElementById('input-profile-skills').value = profile.skills.join('\n');
+      document.getElementById('input-profile-experiencias').value = profile.experiencias
+        .map(experience => typeof experience === 'string'
+          ? experience
+          : [experience.cargo, experience.empresa, experience.periodo, experience.descricao].filter(Boolean).join(' — '))
+        .join('\n');
       document.getElementById('input-profile-github').value = profile.github;
       document.getElementById('input-profile-linkedin').value = profile.linkedin;
       document.getElementById('input-profile-foto').value = profile.fotoUrl;
@@ -357,6 +363,14 @@ class App {
         cidade: document.getElementById('input-profile-cidade').value.trim(),
         email: document.getElementById('input-profile-email').value.trim(),
         bio: document.getElementById('input-profile-bio').value.trim(),
+        skills: document.getElementById('input-profile-skills').value
+          .split(/\r?\n/)
+          .map(skill => skill.trim())
+          .filter(Boolean),
+        experiencias: document.getElementById('input-profile-experiencias').value
+          .split(/\r?\n/)
+          .map(experience => experience.trim())
+          .filter(Boolean),
         github: document.getElementById('input-profile-github').value.trim(),
         linkedin: document.getElementById('input-profile-linkedin').value.trim(),
         fotoUrl: document.getElementById('input-profile-foto').value.trim()

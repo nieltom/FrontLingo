@@ -307,6 +307,23 @@ export const MODULES_DATA = [
               { term: "<section>", match: "Bloco temático de conteúdo" },
               { term: "<footer>", match: "Rodapé e créditos finais" }
             ]
+          },
+          {
+            type: "profile",
+            title: "Personalize seu Currículo",
+            description: "Preencha seus dados para que o currículo HTML desta trilha seja gerado com suas informações. Você poderá atualizá-las depois em “Personalizar Meus Dados”.",
+            fields: [
+              { key: "nome", label: "Nome completo", type: "text" },
+              { key: "cargo", label: "Cargo ou objetivo profissional", type: "text" },
+              { key: "cidade", label: "Cidade e estado", type: "text" },
+              { key: "email", label: "E-mail profissional", type: "email" },
+              { key: "bio", label: "Resumo profissional", type: "textarea" },
+              { key: "skills", label: "Habilidades (uma por linha)", type: "list" },
+              { key: "experiencias", label: "Projetos ou experiências (opcional, um por linha)", type: "list", required: false },
+              { key: "github", label: "URL do GitHub", type: "url" },
+              { key: "linkedin", label: "URL do LinkedIn", type: "url" },
+              { key: "fotoUrl", label: "URL da foto de perfil", type: "url" }
+            ]
           }
         ]
       }
@@ -580,7 +597,7 @@ export const MODULES_DATA = [
           {
             type: "theory",
             title: "O que é o DOM (Document Object Model)?",
-            explanation: "O DOM é a representação em árvore do seu HTML que o JavaScript consegue ler e modificar ao vivo:\n\n```javascript\n// 1. Seleciona o botão de tema\nconst botaoTema = document.querySelector('#btn-tema');\n\n// 2. Altera o texto de um elemento\nconst titulo = document.querySelector('h1');\ntitulo.textContent = 'Desenvolvedor Full-Stack';\n```\nCom isso, podemos alterar qualquer coisa na tela sem precisar recarregar a página!",
+            explanation: "O DOM é a representação em árvore do seu HTML que o JavaScript consegue ler e modificar ao vivo:\n\n```javascript\n// 1. Seleciona o botão de tema do currículo\nconst botaoTema = document.querySelector('#btn-theme-toggle');\n\n// 2. Altera o texto de um elemento\nconst titulo = document.querySelector('h1');\ntitulo.textContent = 'Desenvolvedor Full-Stack';\n```\nCom isso, podemos alterar qualquer coisa na tela sem precisar recarregar a página!",
             tip: "`querySelector` aceita os mesmos seletores que você já aprendeu no CSS (`.classe`, `#id`, `tag`)!"
           },
           {
@@ -611,20 +628,20 @@ export const MODULES_DATA = [
         title: "Eventos & Alternador Dark Mode",
         xp: 30,
         portfolioMilestone: "Botão Dark/Light Mode Interativo Funcional",
-        summary: "Programe o botão que altera entre Tema Escuro e Claro com addEventListener e classList.toggle.",
+        summary: "Entenda como CSS e JavaScript alternam o currículo entre os temas claro e escuro.",
         questions: [
           {
             type: "theory",
             title: "Ouvindo Cliques: addEventListener",
-            explanation: "Para reagir a cliques do visitante, 'ouvimos' eventos:\n\n```javascript\nconst btnTema = document.querySelector('#btn-tema');\n\nbtnTema.addEventListener('click', () => {\n  // Adiciona ou remove a classe 'dark-mode' do <body>\n  document.body.classList.toggle('dark-theme');\n});\n```\nO método `.toggle()` é mágico: se a classe existir, ele remove; se não existir, ele adiciona!",
+            explanation: "O modo escuro combina duas partes: o CSS define as cores de cada tema e o JavaScript alterna a classe `dark-mode` no `<body>`. Quando a classe aparece, a regra CSS do tema escuro passa a valer; quando sai, o tema claro volta.\n\n```css\nbody {\n  background-color: white;\n  color: #1e293b;\n}\n\nbody.dark-mode {\n  background-color: #0b0f19;\n  color: #f8fafc;\n}\n```\n\nO botão do currículo é encontrado pelo seu `id`. O evento `click` espera o clique e `.classList.toggle()` liga ou desliga a classe:\n\n```javascript\nconst botaoTema = document.querySelector('#btn-theme-toggle');\n\nbotaoTema.addEventListener('click', () => {\n  document.body.classList.toggle('dark-mode');\n});\n```\nAssim, o JavaScript não precisa trocar cada cor: ele alterna a classe e o CSS aplica o tema correspondente.",
             tip: "Esse é exatamente o código que fará o botão de tema do seu portfólio funcionar na prática!"
           },
           {
             type: "puzzle",
-            question: "Monte o código do alternador de modo escuro:",
+            question: "Monte o código que conecta o botão do currículo ao alternador de tema:",
             correctOrder: [
-              "const botao = document.querySelector('#btn-tema');",
-              "botao.addEventListener('click', () => {",
+              "const botaoTema = document.querySelector('#btn-theme-toggle');",
+              "botaoTema.addEventListener('click', () => {",
               "  document.body.classList.toggle('dark-mode');",
               "});"
             ]
@@ -648,13 +665,25 @@ export const MODULES_DATA = [
         title: "Filtro de Habilidades e Interatividade",
         xp: 25,
         portfolioMilestone: "Interação de Filtro e Cópia de E-mail",
-        summary: "Crie um botão para copiar seu e-mail profissional com feedback visual e filtre tags.",
+        summary: "Entenda como copiar o e-mail com a Clipboard API, dar retorno visual e filtrar habilidades.",
         questions: [
           {
             type: "theory",
             title: "Toques de Mestre: Copiar com 1 Clique",
-            explanation: "Impressione recrutadores permitindo copiar seu e-mail com um clique usando a API nativa da Web:\n\n```javascript\nnavigator.clipboard.writeText('contato@meuemail.com');\n```\nEm seguida, você pode alterar temporariamente o texto do botão para 'Copiado! ✓' para dar um retorno visual imediato.",
+            explanation: "Para copiar o e-mail, o JavaScript seleciona o botão e escuta o evento `click`. A Clipboard API grava o texto na área de transferência; como `writeText()` é assíncrono, usamos `async` e `await`. Depois, mudamos o texto do botão para confirmar a ação:\n\n```javascript\nconst email = 'contato@meuemail.com';\nconst botao = document.querySelector('#btn-copy-email');\n\nbotao.addEventListener('click', async () => {\n  await navigator.clipboard.writeText(email);\n  botao.textContent = 'Copiado! ✓';\n});\n```\nA Clipboard API exige um contexto seguro, como HTTPS ou `localhost`. Se o navegador bloquear a permissão, a aplicação deve informar que não conseguiu copiar.",
             tip: "Feedback visual para cada ação do usuário é uma das principais regras de UX!"
+          },
+          {
+            type: "puzzle",
+            question: "Ordene as partes para copiar o e-mail quando o botão for clicado e confirmar a ação:",
+            correctOrder: [
+              "const email = 'contato@meuemail.com';",
+              "const botao = document.querySelector('#btn-copy-email');",
+              "botao.addEventListener('click', async () => {",
+              "  await navigator.clipboard.writeText(email);",
+              "  botao.textContent = 'Copiado! ✓';",
+              "});"
+            ]
           },
           {
             type: "quiz",
