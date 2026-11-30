@@ -175,16 +175,25 @@ export class LessonEngine {
 
   /**
    * TIPO 0: VÍDEO-AULA EXPLICATIVA (Gravada pela Equipe UTFPR)
-   * Suporta incorporação de vídeo do YouTube (iframe) ou arquivo MP4/WebM local,
-   * além de um placeholder visual elegante com instruções para a equipe.
+   * Suporta incorporação de vídeos do YouTube e Google Drive, ou arquivo
+   * MP4/WebM local, além de um placeholder visual elegante.
    */
   _renderVideo(container, q) {
     const hasVideo = q.videoUrl && q.videoUrl.trim().length > 0;
     const isYouTube = hasVideo && (q.videoUrl.includes('youtube.com') || q.videoUrl.includes('youtu.be'));
+    const driveFileMatch = hasVideo && q.videoUrl.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+    const isGoogleDrive = Boolean(driveFileMatch);
     
     let videoMediaHTML = '';
     if (hasVideo) {
-      if (isYouTube) {
+      if (isGoogleDrive) {
+        const embedUrl = `https://drive.google.com/file/d/${driveFileMatch[1]}/preview`;
+        videoMediaHTML = `
+          <div class="video-embed-wrapper">
+            <iframe src="${embedUrl}" title="${q.title}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        `;
+      } else if (isYouTube) {
         let embedUrl = q.videoUrl;
         if (q.videoUrl.includes('watch?v=')) {
           embedUrl = q.videoUrl.replace('watch?v=', 'embed/');
@@ -214,7 +223,7 @@ export class LessonEngine {
           <p class="video-placeholder-desc">${q.description || 'Assista à explicação gravada pela equipe apresentando a teoria e prática deste módulo.'}</p>
           <div class="video-instruction-box">
             <span class="instruction-tag">📌 Como Inserir o Vídeo Gravado:</span>
-            <p>Abra o arquivo <code>js/data/modules.js</code> e cole o link do <strong>YouTube</strong> ou caminho do arquivo <strong>.mp4</strong> na propriedade <code>videoUrl</code> desta lição!</p>
+            <p>Abra o arquivo <code>js/data/modules.js</code> e cole o link do <strong>YouTube</strong>, do <strong>Google Drive</strong> ou o caminho do arquivo <strong>.mp4</strong> na propriedade <code>videoUrl</code> desta lição.</p>
           </div>
         </div>
       `;

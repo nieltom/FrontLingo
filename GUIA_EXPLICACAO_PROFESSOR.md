@@ -43,6 +43,7 @@ No início de cada uma das 5 trilhas, foi criada uma fase dedicada com ícone de
 ### 📌 Como Inserir o Link do seu Vídeo Gravado:
 Abra o arquivo `js/data/modules.js`, localize a lição correspondente (ex: `l-1-0`) e cole o link do seu vídeo na propriedade `videoUrl`:
 - **Vídeo no YouTube:** `videoUrl: "https://www.youtube.com/watch?v=SEU_CODIGO"`
+- **Vídeo no Google Drive:** `videoUrl: "https://drive.google.com/file/d/ID_DO_ARQUIVO/view"` (configure o acesso como **qualquer pessoa com o link**)
 - **Vídeo em Arquivo Local (.mp4):** `videoUrl: "videos/modulo1.mp4"`
 
 > Se o campo `videoUrl` for deixado em branco (`""`), a plataforma exibe automaticamente uma **moldura visual elegante de placeholder**, informando aos avaliadores que o espaço está reservado para a gravação da equipe!
